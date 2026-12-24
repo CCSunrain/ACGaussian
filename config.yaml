@@ -1,0 +1,69 @@
+# Edit only the paths in this section for a prepared semantic 3DGS scene.
+data:
+  scene: /path/to/scene
+  images: images
+  gaussians: /path/to/scene/point_cloud/iteration_30000/point_cloud.ply
+  # Prepared from the trained semantic field; see the README section on scene preparation.
+  source_features: /path/to/source_gaussian_features.pt
+  # Dense maps produced by the Feature-3DGS/CF3 upstream encoder workflow.
+  proposal_feature_dir: /path/to/dense_proposal_features
+  # Leave null to create <scene>/teacher_cache using SAM and the proposal features.
+  teacher_cache: null
+
+sam:
+  checkpoint: /path/to/sam_vit_h_4b8939.pth
+  model_type: vit_h
+  points_per_side: 32
+
+# Configuration used for the reported ACGaussian operating point.
+method:
+  normalize_source_features: true
+  latent_iterations: 2500
+  latent_dim: 16
+  residual_latent_bits: 8
+  rd_lambda: 0.01
+  distortion_mode: open-vocab-rd
+  partition_mode: adaptive-rd
+  atlas_block_budget_scale: 3.6
+
+  render_rd_mode: auto
+  render_rd_cache: null
+  render_rd_projection_dim: 128
+  render_rd_max_views: 32
+  render_rd_target_stride: 4
+  render_distortion_weight: 1.0
+  render_calibration_iters: 100
+  render_calibration_lr: 0.01
+  render_calibration_view_batch: 2
+  render_calibration_gaussian_batch_size: 4096
+
+  num_residual_layers: 1
+  residual_tokens_per_object: 16
+  object_min_units: 16
+  atlas_kmeans_iters: 16
+
+  object_graph: null
+  object_graph_mode: unit-graph
+  object_graph_feature_cosine_threshold: 0.90
+  object_graph_boundary_penalty: 0.30
+  object_graph_min_edge_count: 2
+  object_graph_min_merge_score: 0.88
+  object_graph_max_neighbor_edges: 0
+  object_graph_reliability_mode: auto
+
+  max_unit_proposals: 128
+  max_views: null
+  rasterizer_mask_chunk_size: 16
+
+output:
+  work_dir: outputs/example_scene
+  # Leave null to decode the newest compact checkpoint below work_dir.
+  atlas_checkpoint: null
+  decode_features: true
+  decoded_features: outputs/example_scene/decoded_source_gaussian_features.pt
+
+runtime:
+  device: cuda:0
+  skip_existing: true
+  force_compression: false
+  dry_run: false

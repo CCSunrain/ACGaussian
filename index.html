@@ -1,0 +1,361 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ACGaussian · Atlas-Compressed Object Semantics for 3D Gaussian Splatting</title>
+    <meta
+      name="description"
+      content="AAAI 2027. Explore ACGaussian, a post-hoc codec for semantic 3D Gaussian fields. Compare open-vocabulary queries before and after compression."
+    />
+    <meta name="theme-color" content="#080a10" />
+    <meta
+      name="citation_title"
+      content="ACGaussian: Atlas-Compressed Object Semantics for 3D Gaussian Splatting"
+    />
+    <meta name="citation_author" content="Xu Wang" />
+    <meta name="citation_author" content="Haojie Chen" />
+    <meta name="citation_author" content="Lingzhuo Liu" />
+    <meta name="citation_author" content="Qiudan Zhang" />
+    <meta name="citation_author" content="Yun Zhang" />
+    <meta name="citation_arxiv_id" content="2612.41929" />
+    <meta name="citation_pdf_url" content="https://arxiv.org/pdf/2612.41929" />
+    <link rel="icon" href="assets/mark.svg" />
+    <link rel="stylesheet" href="style.css" />
+    <script defer src="main.js"></script>
+    <script defer src="assets/cloud.js"></script>
+    <script defer src="viewer.js"></script>
+  </head>
+  <body>
+    <svg xmlns="http://www.w3.org/2000/svg" class="icons" aria-hidden="true">
+      <symbol id="copy" viewBox="0 0 24 24">
+        <rect x="8" y="8" width="12" height="13" rx="2" />
+        <path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1" />
+      </symbol>
+      <symbol id="arr" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13" /></symbol>
+      <symbol id="paper" viewBox="0 0 24 24">
+        <path d="M5 3a1 1 0 0 1 1-1h8l5 5v14a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1ZM13 2v6h6M9 12h6m-6 4h6" />
+      </symbol>
+      <symbol id="github" viewBox="0 0 24 24">
+        <path
+          fill="currentColor"
+          stroke="none"
+          d="M12 .8A11.4 11.4 0 0 0 8.4 23c.57.1.78-.25.78-.55v-2.12c-3.17.69-3.84-1.35-3.84-1.35-.51-1.32-1.26-1.67-1.26-1.67-1.04-.71.08-.7.08-.7 1.15.08 1.75 1.18 1.75 1.18 1.02 1.74 2.68 1.24 3.33.95.1-.74.4-1.24.73-1.53-2.53-.29-5.19-1.27-5.19-5.64 0-1.25.45-2.27 1.18-3.07-.12-.29-.51-1.45.11-3.02 0 0 .96-.31 3.14 1.17A11.3 11.3 0 0 1 12 6.26c.97 0 1.94.13 2.85.39C17.03 5.17 18 5.48 18 5.48c.62 1.57.23 2.73.11 3.02.73.8 1.17 1.82 1.17 3.07 0 4.38-2.67 5.34-5.2 5.62.41.36.77 1.04.77 2.1v3.16c0 .3.21.66.79.55A11.4 11.4 0 0 0 12 .8Z"
+        />
+      </symbol>
+      <symbol id="reset" viewBox="0 0 24 24"><path d="M3 4v6h6M3.5 10a8.5 8.5 0 1 1 .5 6" /></symbol>
+      <symbol id="orbit" viewBox="0 0 24 24">
+        <ellipse cx="12" cy="12" rx="11" ry="4.6" transform="rotate(-30 12 12)" />
+        <circle cx="12" cy="12" r="2" fill="currentColor" />
+        <path d="M9 4a8 8 0 0 1 10 12M15 20a8 8 0 0 1-10-12" />
+      </symbol>
+      <symbol id="expand" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6" /></symbol>
+    </svg>
+    <header>
+      <div class="shell bar">
+        <a href="#overview" class="wordmark"
+          ><img src="assets/mark.svg" alt="" width="35" height="35" />ACGaussian</a
+        >
+        <nav aria-label="Main navigation" id="nav">
+          <a href="#overview" aria-current="location">Overview</a><a href="#explore">Explore</a
+          ><a href="#method">Method</a><a href="#results">Results</a><a href="#citation">Citation</a>
+        </nav>
+        <button class="copy outline" data-copy>
+          <svg><use href="#copy" /></svg><span>Copy BibTeX</span>
+        </button>
+        <button id="menu" aria-label="Toggle navigation" aria-controls="nav" aria-expanded="false">
+          <svg viewBox="0 0 24 24"><path d="M2 6h20M2 12h20M2 18h20" /></svg>
+        </button>
+      </div>
+    </header>
+    <main>
+      <section id="overview">
+        <div class="shell hero">
+          <div class="intro">
+            <div class="venue"><span class="led"></span>AAAI 2027</div>
+            <h1><span>AC</span>Gaussian</h1>
+            <p class="subtitle">
+              Atlas-Compressed Object Semantics<br />
+              for 3D Gaussian Splatting
+            </p>
+            <div class="authors">
+              <span>Xu Wang<sup>1</sup></span> <span>Haojie Chen<sup>1</sup></span>
+              <span>Lingzhuo Liu<sup>1</sup></span> <span>Qiudan Zhang<sup>1*</sup></span>
+              <span>Yun Zhang<sup>2</sup></span>
+            </div>
+            <div class="institutions">
+              <span><sup>1</sup> Shenzhen University</span><span><sup>2</sup> Sun Yat-sen University</span>
+            </div>
+            <p class="note">* Corresponding author</p>
+            <div class="actions">
+              <a class="primary" href="https://arxiv.org/pdf/2612.41929" target="_blank" rel="noopener"
+                ><svg><use href="#paper" /></svg>Paper<svg class="arr"><use href="#arr" /></svg></a
+              ><a class="outline" href="https://arxiv.org/abs/2612.41929" target="_blank" rel="noopener"
+                ><svg viewBox="0 0 24 24"><path d="M4 3l16 18M6 21 18 3M6 21l-1-3m13-15 1 3" /></svg
+                >arXiv</a
+              ><a
+                class="outline"
+                href="https://github.com/CCSunrain/ACGaussian"
+                target="_blank"
+                rel="noopener"
+                ><svg><use href="#github" /></svg>Code</a
+              >
+            </div>
+          </div>
+          <figure class="stage" id="stage">
+            <div class="space" aria-hidden="true"></div>
+            <div class="orbit-rings" aria-hidden="true"><i></i><i></i><i></i></div>
+            <div class="spin">
+              <img
+                id="poster"
+                src="assets/teatime.webp"
+                alt="Point cloud of a stuffed sheep and bear sharing tea, colored by clusters of decoded semantic features."
+              />
+              <canvas
+                id="world"
+                aria-label="Teatime point cloud. Drag or use arrow keys to orbit. Double-click to reset."
+                tabindex="0"
+              ></canvas>
+            </div>
+            <figcaption>
+              <button class="scene-line" aria-expanded="false" aria-controls="info">
+                <span>LERF</span> / Teatime <b>i</b>
+              </button>
+              <div id="info" hidden>
+                Teatime · LERF<br />This preview samples 176,000 Gaussian centers. Semantic colors group
+                similar features decoded by ACGaussian.
+              </div>
+              <div class="orbit-tools">
+                <div class="segments" aria-label="Point colors" role="group">
+                  <button data-field="0" aria-pressed="false">RGB</button
+                  ><button data-field="1" aria-pressed="true">Semantic</button
+                  ><button data-field="2" aria-pressed="false">Split</button>
+                </div>
+                <button class="iconbtn" id="reset-view" aria-label="Reset camera" title="Reset camera">
+                  <svg><use href="#reset" /></svg>
+                </button>
+              </div>
+              <span id="drag"
+                ><svg><use href="#orbit" /></svg>Drag to rotate</span
+              >
+            </figcaption>
+          </figure>
+        </div>
+        <div class="shell metrics">
+          <div>
+            <small>Semantic compression</small><strong>768<span>×</span></strong>
+          </div>
+          <div>
+            <small>Semantic storage</small
+            ><strong>625.9<em> MB</em> <span class="arrow">→</span> 0.8<em> MB</em></strong>
+          </div>
+          <div>
+            <small style="text-transform: none">mIoU</small
+            ><strong>86.7<em>%</em> <span class="arrow">→</span> 86.2<em>%</em></strong>
+          </div>
+          <div>
+            <small>Localization accuracy</small><strong>100<em>%</em></strong>
+          </div>
+        </div>
+        <p class="shell metric-foot">
+          3D-OVS · Four-scene average on lifted 3DGS with CLIP + SAM. Compression ratio computed before
+          rounding.
+        </p>
+      </section>
+      <section id="explore" class="shell section">
+        <div class="eyebrow">01 &nbsp; / &nbsp; Interactive comparison</div>
+        <h2>What survives compression?</h2>
+        <p class="lead">
+          Explore 24 precomputed text queries on 3D-OVS. Drag the divider to reveal the decoded response.
+          Choose Source field to compare predictions before and after compression.
+        </p>
+        <div class="demo">
+          <div class="compare" id="compare">
+            <img id="photo" src="assets/room.webp" alt="3D-OVS room, view 00" />
+            <div class="layer after"></div>
+            <div class="layer before"></div>
+            <div class="tags">
+              <span id="tag">RGB</span><span><i></i>ACGaussian</span>
+            </div>
+            <div class="divider">
+              <span
+                ><svg viewBox="0 0 24 24"><path d="m8 7-5 5 5 5m8-10 5 5-5 5" /></svg
+              ></span>
+            </div>
+            <input
+              type="range"
+              min="0"
+              max="100"
+              step=".5"
+              value="42"
+              aria-label="Comparison divider"
+              id="split"
+            />
+          </div>
+          <div class="options">
+            <div class="control">
+              <div class="label">Scene <span id="scene-id"></span></div>
+              <div id="scenes" role="group" aria-label="Select a scene"></div>
+            </div>
+            <div class="control">
+              <div class="label">Text query</div>
+              <div id="queries" role="group" aria-label="Select a text prompt"></div>
+            </div>
+            <div class="control">
+              <div class="label">Left view</div>
+              <div class="segments" role="group" aria-label="Left image">
+                <button data-left="rgb" aria-pressed="true">RGB</button
+                ><button data-left="src" aria-pressed="false">Source field</button>
+              </div>
+            </div>
+            <div class="control">
+              <div class="label">Visualization</div>
+              <div class="segments" role="group" aria-label="Result type">
+                <button data-map="heat" aria-pressed="true">Relevance</button
+                ><button data-map="mask" aria-pressed="false">Mask</button>
+              </div>
+            </div>
+            <div class="scene-stats" aria-live="polite">
+              <div class="label">Semantic storage</div>
+              <div id="sizes"></div>
+            </div>
+          </div>
+        </div>
+        <div class="caption">
+          <span aria-live="polite"><span id="query-info"></span><i>·</i><span id="iou"></span></span
+          ><span class="legend">Low relevance <i></i> High</span>
+        </div>
+      </section>
+      <section id="method" class="section">
+        <div class="shell">
+          <div class="eyebrow">02 &nbsp; / &nbsp; Method</div>
+          <h2>One atlas for a scene.</h2>
+          <p class="lead">
+            Nearby Gaussians often describe the same object. ACGaussian stores a shared base for each region
+            and small corrections for individual Gaussians. The scene geometry and renderer stay unchanged.
+          </p>
+          <div class="steps">
+            <article>
+              <b>01</b>
+              <h3>Regional sharing</h3>
+              <p>
+                Training-view masks and alpha contributions group Gaussians that consistently belong to the
+                same region across views.
+              </p>
+            </article>
+            <article>
+              <b>02</b>
+              <h3>Latent projection</h3>
+              <p>
+                A pointwise autoencoder maps each semantic vector into 16 dimensions, giving every Gaussian
+                a compact representation.
+              </p>
+            </article>
+            <article>
+              <b>03</b>
+              <h3>Atlas coding</h3>
+              <p>
+                Rate–distortion optimization selects region sizes and local residual codebooks. Decoding
+                restores one feature vector per Gaussian in its original order.
+              </p>
+            </article>
+          </div>
+          <button id="pipeline" aria-label="Enlarge method figure">
+            <img
+              src="assets/overview.png"
+              width="2100"
+              height="1001"
+              loading="lazy"
+              alt="ACGaussian pipeline from mask proposals to bases and residual tokens"
+            /><span
+              ><svg><use href="#expand" /></svg
+            ></span>
+          </button>
+          <details>
+            <summary>Read the abstract</summary>
+            <p id="abstract">
+              Semantic 3D Gaussian Splatting (3DGS) attaches high-dimensional features to Gaussian
+              primitives but also brings critical challenges such as excessive storage overhead and limited
+              transmission bandwidth. Existing compact-field methods typically redesign field construction,
+              whereas generic vector codecs ignore the 3D structure shared by feature rows. In this paper,
+              we develop ACGaussian, a post-hoc codec that reconstructs a semantic vector for every original
+              Gaussian while leaving the geometry and downstream rendering interface unchanged. Concretely,
+              we design a regional sharing strategy that exploits training-view mask proposals and alpha
+              contributions to identify 3D shared regions. Concurrently, an independent pointwise
+              autoencoder is employed to project source features into a low-dimensional latent space.
+              Afterwards, we develop a semantic- and render-aware rate-distortion optimization to construct
+              a structured dictionary comprising shared bases, assignment indices, and residual codewords
+              for efficient compression. Unlike conventional generic vector codecs, our sharing strategy is
+              constrained by both 3D adjacency and mask proposal support, thereby ensuring semantic
+              consistency. Experiments on 3D-OVS show that our method reduces a lifted 3DGS carrier from
+              625.9 to 0.8 MB while retaining an mIoU of 86.2, compared with 86.7 for the source field.
+            </p>
+          </details>
+        </div>
+      </section>
+      <section id="results" class="shell section">
+        <div class="eyebrow">03 &nbsp; / &nbsp; Benchmarks</div>
+        <h2>Storage and accuracy.</h2>
+        <p class="lead">
+          Compare storage, segmentation quality and encoding time on fixed 3DGS geometry. Each result
+          averages four scenes from the selected dataset.
+        </p>
+        <div class="segments benchmarks" role="group" aria-label="Benchmark setting">
+          <button data-table="ovs" aria-pressed="true">3D-OVS</button
+          ><button data-table="lerf" aria-pressed="false">LERF</button
+          ><button data-table="lseg" aria-pressed="false">Replica · LSeg</button
+          ><button data-table="maskclip" aria-pressed="false">Replica · MaskCLIP</button>
+        </div>
+        <div class="tablewrap">
+          <table aria-label="Compression results">
+            <thead>
+              <tr>
+                <th>Method</th>
+                <th>Storage ↓ <small>MB</small></th>
+                <th>mIoU ↑ <small>%</small></th>
+                <th id="accuracy">Loc. acc. ↑ <small>%</small></th>
+                <th>Encode ↓ <small>s</small></th>
+              </tr>
+            </thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+        <p id="protocol"></p>
+        <p class="data-note">
+          Storage covers the deployed semantic layer. Time measures offline encoding from prepared inputs.
+          <span id="cf-note">CF³ builds its own feature field on the same geometry.</span>
+          <a href="https://arxiv.org/pdf/2612.41929#page=5" target="_blank" rel="noopener">Full tables ↗</a>
+        </p>
+      </section>
+      <section id="citation" class="section">
+        <div class="shell">
+          <div class="eyebrow">04 &nbsp; / &nbsp; Citation</div>
+          <div class="cit-title">
+            <h2>BibTeX</h2>
+            <button class="copy outline" data-copy>
+              <svg><use href="#copy" /></svg><span>Copy BibTeX</span>
+            </button>
+          </div>
+          <pre><code id="bib">@inproceedings{acgaussian2027,
+  title     = {{ACGaussian}: Atlas-Compressed Object Semantics for {3D} Gaussian Splatting},
+  author    = {Wang, Xu and Chen, Haojie and Liu, Lingzhuo and Zhang, Qiudan and Zhang, Yun},
+  booktitle = {Proceedings of the AAAI Conference on Artificial Intelligence},
+  year      = {2027}
+}</code></pre>
+        </div>
+      </section>
+    </main>
+    <footer class="shell">
+      <a href="#overview" class="wordmark"
+        ><img src="assets/mark.svg" width="30" height="30" alt="" />ACGaussian</a
+      >
+      <p>AAAI 2027 &nbsp; · &nbsp; Shenzhen University &amp; Sun Yat-sen University</p>
+      <a href="#overview">Back to top ↑</a>
+    </footer>
+    <dialog id="full">
+      <button id="close" aria-label="Close figure">×</button
+      ><img alt="Full method diagram" src="assets/overview.png" />
+    </dialog>
+    <div role="status" class="sr" id="status"></div>
+  </body>
+</html>

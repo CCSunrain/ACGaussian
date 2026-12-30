@@ -1,6 +1,6 @@
 # ACGaussian: Atlas-Compressed Object Semantics for 3D Gaussian Splatting
 
-**AAAI 2027** · Official implementation
+**AAAI 2027** · Official implementation · [arXiv:2612.41929](https://arxiv.org/abs/2612.41929)
 
 Xu Wang, Haojie Chen, Lingzhuo Liu, Qiudan Zhang (corresponding author), Yun Zhang
 
